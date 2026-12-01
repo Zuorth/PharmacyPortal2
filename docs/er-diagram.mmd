@@ -1,0 +1,41 @@
+erDiagram
+    Users ||--o{ Prescriptions : "has (patient)"
+    Medications ||--o{ Prescriptions : "is prescribed in"
+    Medications ||--o| Inventory : "is stocked as"
+    Prescriptions ||--o{ Sales : "is dispensed in"
+
+    Users {
+        INT userId PK
+        VARCHAR userName UK "NOT NULL"
+        VARCHAR contactInfo
+        ENUM userType "patient | pharmacist"
+    }
+    Medications {
+        INT medicationId PK
+        VARCHAR medicationName "NOT NULL"
+        VARCHAR dosage "NOT NULL"
+        VARCHAR manufacturer
+        DECIMAL unitPrice "CHECK >= 0"
+    }
+    Prescriptions {
+        INT prescriptionId PK
+        INT userId FK
+        INT medicationId FK
+        DATETIME prescribedDate "NOT NULL"
+        VARCHAR dosageInstructions
+        INT quantity "CHECK > 0"
+        INT refillCount "CHECK >= 0"
+    }
+    Inventory {
+        INT inventoryId PK
+        INT medicationId FK,UK
+        INT quantityAvailable "CHECK >= 0 + trigger"
+        DATETIME lastUpdated
+    }
+    Sales {
+        INT saleId PK
+        INT prescriptionId FK
+        DATETIME saleDate "NOT NULL"
+        INT quantitySold "CHECK > 0"
+        DECIMAL saleAmount "qty x unitPrice"
+    }
